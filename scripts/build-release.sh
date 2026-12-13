@@ -186,11 +186,16 @@ build_target() {
 
     if [[ "$WITH_UPX" == "1" ]]; then
         case "$name" in
-            armv5te) upx_bin="$UPX_4_2_4" ;;
+            armv5te)
+                echo "==> skipping UPX for $name (Linux 2.6.36 SMP I-cache coherency)"
+                upx_bin=""
+                ;;
             *) upx_bin="$UPX_5_0_2" ;;
         esac
-        echo "==> packing $name with $(basename "$(dirname "$upx_bin")")"
-        "$upx_bin" --lzma --ultra-brute "$output"
+        if [[ -n "$upx_bin" ]]; then
+            echo "==> packing $name with $(basename "$(dirname "$upx_bin")")"
+            "$upx_bin" --lzma --ultra-brute "$output"
+        fi
     fi
 
     file "$output"
