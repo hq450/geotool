@@ -397,8 +397,8 @@ fn writeIPv6(writer: anytype, ip: []const u8) !void {
     var wrote_any = false;
     while (i < parts.len) {
         if (i == longest_start) {
-            try writer.writeAll(if (wrote_any) "::" else "::");
-            wrote_any = true;
+            try writer.writeAll("::");
+            wrote_any = false;
             i += longest_len;
             if (i >= parts.len) break;
             continue;

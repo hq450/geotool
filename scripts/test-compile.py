@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as work:
         return root/name
 
     items = [{"id":"test","domains":["example.org","domain:EXAMPLE.org","full:x.test","regexp:^Case","keyword:bar"],
-              "ips":["2001:db8::1/64","192.0.2.99/24"]}, {"id":"ip_only","ips":["192.0.2.7"]}]
+              "ips":["2001:db8::1/64","192.0.2.99/24","::1/128","2001:db8:15:2::2/128","::/64"]}, {"id":"ip_only","ips":["192.0.2.7"]}]
     one = build(items,"first",True)
     two = build(items,"second",True)
     build([], "first", False)
@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as work:
         assert path.read_bytes() == (two/path.name).read_bytes()
     for command,file,expected in [
         ("export","geosite", ["domain:example.org","full:x.test","regexp:^Case","keyword:bar"]),
-        ("geoip-export","geoip",["2001:db8::/64","192.0.2.0/24"]),
+        ("geoip-export","geoip",["2001:db8::/64","192.0.2.0/24","::1/128","2001:db8:15:2::2/128","::/64"]),
     ]:
         got = sp.check_output([tool,command,"-i",one/(file+"_extra.dat"),"-c","test"]).decode().splitlines()
         assert got == expected, got
