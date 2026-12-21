@@ -5,7 +5,7 @@ const geosite = @import("geosite.zig");
 
 const max_input_size = 256 * 1024 * 1024;
 const max_plan_size = 4 * 1024 * 1024;
-const app_version = "1.3";
+const app_version = "1.4";
 
 const Command = enum {
     geosite_list,
@@ -91,6 +91,11 @@ fn run() !void {
     const args = try std.process.argsAlloc(allocator);
     defer std.process.argsFree(allocator, args);
 
+    if (args.len == 6 and std.mem.eql(u8, args[1], "compile") and std.mem.eql(u8, args[2], "-i") and std.mem.eql(u8, args[4], "-o")) {
+        const input = try readFileCompatAlloc(allocator, args[3], 16 * 1024 * 1024);
+        defer allocator.free(input);
+        return @import("compile.zig").run(allocator, input, args[5]);
+    }
     const options = try parseArgs(args);
     if (options.command == .version) {
         try std.fs.File.stdout().writeAll(std.mem.trimRight(u8, app_version, "\r\n"));
@@ -507,6 +512,7 @@ fn containsCategoryIgnoreCase(categories: []const []const u8, wanted: []const u8
 fn printUsage(writer: anytype) !void {
     try writer.writeAll(
         \\Usage:
+        \\  geotool compile -i <rules.json> -o <new-directory>
         \\  geotool list -i <geosite.dat> [-o <file>]
         \\  geotool stat -i <geosite.dat> [-c <category[,category...]>] [-o <file>]
         \\  geotool export -i <geosite.dat> -c <category[,category...]> [-f <raw|domain|full|suffix|keyword|regexp>] [-o <file>]
